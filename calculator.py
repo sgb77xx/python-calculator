@@ -1,53 +1,108 @@
-def add(x, y):
-    return x + y
+import os
 
-def subtract(x, y):
-    return x - y
+def clear_screen():
+    os.system('cls' if os.name == 'nt' else 'clear')
 
-def multiply(x, y):
-    return x * y
+def calculator():
+    print("=" * 40)
+    print("       Improved Python Calculator")
+    print("=" * 40)
+    print("Supported operators: +  -  *  /  %  **  //")
+    print("Type 'help' for instructions")
+    print("Type 'exit' to quit\n")
 
-def divide(x, y):
-    if y == 0:
-        return "Error: Cannot divide by zero"
-    return x / y
+    history = []
+    previous = 0
 
-print("Simple Calculator")
-print("Type expressions like: 5 + 3")
-print("Type 'exit' to quit\n")
+    while True:
+        try:
+            expression = input(">>> ").strip()
 
-while True:
-    expression = input("Enter expression: ").strip()
+            if not expression:
+                continue
 
-    if expression.lower() == "exit":
-        print("Goodbye!")
-        break
+            if expression.lower() == "exit":
+                print("\nGoodbye!")
+                break
 
-    parts = expression.split()
+            if expression.lower() == "help":
+                print("""
+Instructions:
+  - Normal:  12 + 5
+  - Use previous answer:  * 3     or     ans * 3
+  - Power:  2 ** 8
+  - Remainder:  17 % 5
+  - Commands: help, history, clear, exit
+                """)
+                continue
 
-    if len(parts) != 3:
-        print("Please use the format: number operator number (example: 10 + 5)")
-        continue
+            if expression.lower() == "clear":
+                clear_screen()
+                continue
 
-    try:
-        num1 = float(parts[0])
-        operator = parts[1]
-        num2 = float(parts[2])
+            if expression.lower() == "history":
+                if not history:
+                    print("No history yet.")
+                else:
+                    print("\n--- History ---")
+                    for item in history[-10:]:
+                        print(item)
+                    print("---------------\n")
+                continue
 
-        if operator == "+":
-            result = add(num1, num2)
-        elif operator == "-":
-            result = subtract(num1, num2)
-        elif operator == "*":
-            result = multiply(num1, num2)
-        elif operator == "/":
-            result = divide(num1, num2)
-        else:
-            print("Only +, -, *, / are supported")
-            continue
+            # Replace "ans" with previous result
+            expression = expression.replace("ans", str(previous))
 
-        print("Result:", result)
-        print()
+            parts = expression.split()
 
-    except ValueError:
-        print("Please enter valid numbers.\n")
+            # Allow short form like "+ 5" (uses previous result)
+            if len(parts) == 2 and parts[0] in ["+", "-", "*", "/", "%", "**", "//"]:
+                num1 = previous
+                operator = parts[0]
+                num2 = float(parts[1])
+            elif len(parts) == 3:
+                num1 = float(parts[0])
+                operator = parts[1]
+                num2 = float(parts[2])
+            else:
+                print("Invalid format. Examples: 10 + 5   or   * 3")
+                continue
+
+            if operator == "+":
+                result = num1 + num2
+            elif operator == "-":
+                result = num1 - num2
+            elif operator == "*":
+                result = num1 * num2
+            elif operator == "/":
+                if num2 == 0:
+                    print("Error: Cannot divide by zero")
+                    continue
+                result = num1 / num2
+            elif operator == "%":
+                result = num1 % num2
+            elif operator == "**":
+                result = num1 ** num2
+            elif operator == "//":
+                if num2 == 0:
+                    print("Error: Cannot divide by zero")
+                    continue
+                result = num1 // num2
+            else:
+                print("Unsupported operator. Use + - * / % ** //")
+                continue
+
+            # Save result
+            previous = result
+            entry = f"{num1} {operator} {num2} = {result}"
+            history.append(entry)
+
+            print(f"Result: {result}\n")
+
+        except ValueError:
+            print("Please enter valid numbers.\n")
+        except Exception as e:
+            print(f"Error: {e}\n")
+
+if __name__ == "__main__":
+    calculator()
